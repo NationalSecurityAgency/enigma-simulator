@@ -140,9 +140,19 @@ class Plugboard():
         '''
         self.swaps = {}
         if swaps != None and len(swaps) > 0:
-            for swap in swaps:
-                self.swaps[swap[0]] = swap[1]
-                self.swaps[swap[1]] = swap[0]
+            self.swaps = self._with_swaps(self.swaps, swaps)
+
+    @staticmethod
+    def _with_swaps(current, swaps):
+        updated = current.copy()
+        for swap in swaps:
+            left, right = swap[0], swap[1]
+            for letter in (left, right):
+                if letter in updated:
+                    raise ValueError('Plugboard letter %s is already connected.' % letter)
+            updated[left] = right
+            updated[right] = left
+        return updated
 
     def __repr__(self):
         print('Swaps:')
@@ -160,14 +170,13 @@ class Plugboard():
         Takes in new swap settings.
         If replace==True, will replace all plugboard settings with new settings.
         If replace==False, will leave current settings in place but update with new settings.
+        Overlapping connections raise ValueError without changing the current settings.
         '''
-        if replace:
-            self.swaps = {}
+        updated = {} if replace else self.swaps
         if new_swaps != None and isinstance(new_swaps, list):
             if len(new_swaps) > 6:
                 print('Only a maximum of 6 swaps is allowed.')
-            else:
-                for swap in new_swaps:
-                    self.swaps[swap[0]] = swap[1]
-                    self.swaps[swap[1]] = swap[0]
+                return
+            updated = self._with_swaps(updated, new_swaps)
+        self.swaps = updated
         return
